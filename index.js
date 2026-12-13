@@ -4,7 +4,7 @@ const app = express();
 
 const CONFIG = {
   host: 'chill-smp.mcsh.gg', // Tự động lấy IP & Cổng mới nhất qua tên miền
-  username: 'treo_24-7',
+  username: 'treo_24_7',
   version: '1.20.4'          // Tương thích tốt qua ViaVersion của server
 };
 
