@@ -3,10 +3,9 @@ const express = require('express');
 const app = express();
 
 const CONFIG = {
-  host: 'chill-smp.mcsh.gg', // Thay bằng IP Java của server MCServerHost mới
-  port: 10014,               // Thay bằng Cổng Java của server mới (nếu khác 25565)
+  host: 'chill-smp.mcsh.gg', // Tự động lấy IP & Cổng mới nhất qua tên miền
   username: 'BotChill',
-  version: '1.20.4'          // Giữ nguyên 1.20.4 (server có ViaVersion nên vào mượt)
+  version: '1.20.4'          // Tương thích tốt qua ViaVersion của server
 };
 
 app.get('/', (req, res) => res.send('Bot Chill SMP dang hoat dong 24/7!'));
@@ -21,7 +20,7 @@ function createBot() {
 
     // Tự động đăng nhập AuthMe và bật tàng hình sau khi vào server
     setTimeout(() => {
-      bot.chat('/register matkhau123 matkhau123'); // Đổi mật khẩu của BotChill
+      bot.chat('/register matkhau123 matkhau123'); // Đổi thành mật khẩu của BotChill
       bot.chat('/login matkhau123');
       setTimeout(() => {
         bot.chat('/vanish');
