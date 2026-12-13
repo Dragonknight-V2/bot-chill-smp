@@ -13,7 +13,8 @@ app.listen(process.env.PORT || 3000);
 
 function createBot() {
   const bot = mineflayer.createBot(CONFIG);
-  let actionTimer = null;
+  let moveTimer = null;
+  let jumpTimer = null;
 
   bot.on('spawn', () => {
     console.log('Bot da vao server thanh cong!');
@@ -27,55 +28,37 @@ function createBot() {
       }, 1500);
     }, 2000);
 
-    if (actionTimer) clearInterval(actionTimer);
+    if (moveTimer) clearInterval(moveTimer);
+    if (jumpTimer) clearInterval(jumpTimer);
 
-    // Chu kỳ đi lại ngẫu nhiên xung quanh mỗi 5-8 giây
-    actionTimer = setInterval(() => {
-      // 1. Tắt hết phím di chuyển cũ trước khi đổi hướng mới
-      bot.clearControlStates();
+    // Giữ phím đi tới (forward) liên tục không ngừng
+    bot.setControlState('forward', true);
+    bot.setControlState('sprint', true);
 
-      // 2. Xoay hướng nhìn ngẫu nhiên 360 độ
+    // Đổi hướng nhìn ngẫu nhiên mỗi 2.5 giây trong khi vẫn đang đi liên tục
+    moveTimer = setInterval(() => {
+      bot.setControlState('forward', true);
+      bot.setControlState('sprint', Math.random() > 0.4); // Lúc chạy nhanh, lúc đi bộ
+
       const yaw = Math.random() * Math.PI * 2;
-      const pitch = (Math.random() - 0.5) * 0.6;
+      const pitch = (Math.random() - 0.5) * 0.5;
       bot.look(yaw, pitch, false);
 
-      // 3. Chọn ngẫu nhiên một kiểu di chuyển xung quanh
-      const action = Math.floor(Math.random() * 5);
+      // Thi thoảng vung tay cho tự nhiên
+      if (Math.random() > 0.6) bot.swingArm('right');
+    }, 2500);
 
-      if (action === 0 || action === 1) {
-        // Đi tới theo hướng vừa xoay trong 1.5 - 2.5 giây
-        bot.setControlState('forward', true);
-        if (Math.random() > 0.5) bot.setControlState('sprint', true); // Thi thoảng chạy nhanh
-        const walkTime = 1500 + Math.floor(Math.random() * 1000);
-        setTimeout(() => {
-          bot.setControlState('forward', false);
-          bot.setControlState('sprint', false);
-        }, walkTime);
-      } else if (action === 2) {
-        // Đi chéo sang trái hoặc phải kết hợp nhảy
-        const side = Math.random() > 0.5 ? 'left' : 'right';
-        bot.setControlState(side, true);
-        bot.setControlState('jump', true);
-        setTimeout(() => {
-          bot.setControlState(side, false);
-          bot.setControlState('jump', false);
-        }, 1200);
-      } else if (action === 3) {
-        // Đứng lại vung tay và nhảy nhẹ
-        bot.swingArm('right');
-        bot.setControlState('jump', true);
-        setTimeout(() => bot.setControlState('jump', false), 400);
-      } else {
-        // Ngồi xuống (Sneak) nhìn xung quanh như người thật
-        bot.setControlState('sneak', true);
-        setTimeout(() => bot.setControlState('sneak', false), 1500);
-      }
-    }, 6000); // Thực hiện hành động mới mỗi 6 giây
+    // Tự động nhảy liên tục mỗi 1 giây để vượt bậc thang / chướng ngại vật không bị kẹt tường
+    jumpTimer = setInterval(() => {
+      bot.setControlState('jump', true);
+      setTimeout(() => bot.setControlState('jump', false), 300);
+    }, 1000);
   });
 
   bot.on('end', () => {
     console.log('Mat ket noi, dang tu dong vao lai sau 15 giay...');
-    if (actionTimer) clearInterval(actionTimer);
+    if (moveTimer) clearInterval(moveTimer);
+    if (jumpTimer) clearInterval(jumpTimer);
     setTimeout(createBot, 15000);
   });
 
