@@ -6,7 +6,7 @@ const CONFIG = {
   host: '5.9.41.143',
   port: 30172,
   username: 'BotChill',
-  version: '1.20.4'
+  version: '1.20.4' 
 };
 
 app.get('/', (req, res) => res.send('Bot Chill SMP dang hoat dong 24/7!'));
