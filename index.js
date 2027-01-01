@@ -3,7 +3,8 @@ const express = require('express');
 const app = express();
 
 const CONFIG = {
-  host: 'chil-smp.mcsh.gg',
+  host: '15.235.144.117',
+  port: 11607,
   username: 'treo_24_7',
   version: '1.20.4'
 };
